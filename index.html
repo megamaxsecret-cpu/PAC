@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Реестр и карточки инвестиционных проектов производителя автокомпонентов">
+  <title>Инвест-портфель — Автокомпоненты</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;900&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app"></div>
+
+  <dialog id="project-dialog" class="modal" aria-labelledby="modal-title">
+    <form id="project-form" novalidate>
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Паспорт проекта</p>
+          <h2 id="modal-title">Новый проект</h2>
+        </div>
+        <button type="button" class="icon-btn icon-btn--lg" data-action="modal-close" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <fieldset>
+          <legend>Основное</legend>
+          <div class="form-grid">
+            <label class="field">
+              <span>Код проекта <b>*</b></span>
+              <input name="code" type="text" placeholder="AP-2027-06" autocomplete="off" required>
+            </label>
+
+            <label class="field field--full">
+              <span>Название проекта <b>*</b></span>
+              <input name="name" type="text" placeholder="Например, расширение литейного участка" autocomplete="off" required>
+            </label>
+
+            <label class="field">
+              <span>Направление</span>
+              <select name="direction"></select>
+            </label>
+
+            <label class="field">
+              <span>Этап инвестпроекта</span>
+              <select name="stage"></select>
+            </label>
+
+            <label class="field">
+              <span>Статус проекта</span>
+              <select name="status"></select>
+            </label>
+
+            <label class="field">
+              <span>Уровень приоритета</span>
+              <select name="priority"></select>
+            </label>
+
+            <label class="field">
+              <span>Баллы по ПП 719</span>
+              <input name="pp719Score" type="number" min="0" step="1" inputmode="numeric" value="0">
+            </label>
+
+            <label class="field">
+              <span>Куратор <b>*</b></span>
+              <input name="owner" type="text" placeholder="Фамилия, инициалы" autocomplete="off" required>
+            </label>
+
+            <label class="field">
+              <span>Предприятие ПАК</span>
+              <select name="enterprise"></select>
+            </label>
+
+            <label class="field">
+              <span>Источник финансирования</span>
+              <select name="funding"></select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Экономика</legend>
+          <div class="form-grid form-grid--three">
+            <label class="field">
+              <span>CAPEX, млн ₽ <b>*</b></span>
+              <input name="budget" type="number" min="0.1" step="0.1" inputmode="decimal" required>
+            </label>
+
+            <label class="field">
+              <span>Освоено, млн ₽</span>
+              <input name="spent" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+            </label>
+
+            <label class="field">
+              <span>Годовой эффект, млн ₽</span>
+              <input name="effect" type="number" min="0" step="0.1" inputmode="decimal" value="0">
+            </label>
+
+            <label class="field">
+              <span>NPV, млн ₽</span>
+              <input name="npv" type="number" step="0.1" inputmode="decimal" value="0">
+            </label>
+
+            <label class="field">
+              <span>IRR, %</span>
+              <input name="irr" type="number" min="0" max="100" step="0.1" inputmode="decimal" value="0">
+            </label>
+
+            <label class="field">
+              <span>Окупаемость, мес.</span>
+              <input name="payback" type="number" min="0" step="1" inputmode="numeric" value="0">
+            </label>
+          </div>
+          <p class="form-note">Суммы указываются в миллионах рублей. NPV — чистая приведённая стоимость, IRR — внутренняя норма доходности.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Критерии приоритезации</legend>
+          <div class="criteria-form">
+            <div class="criteria-form__list" id="criteria-form-list"></div>
+            <div class="criteria-form__summary">
+              <span>Итоговый приоритет</span>
+              <strong id="criteria-total">0%</strong>
+              <small>из 100%</small>
+            </div>
+          </div>
+          <p class="form-note">Отметьте критерии, которым соответствует проект. Итоговый приоритет — сумма весов отмеченных критериев.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Сроки</legend>
+          <div class="form-grid">
+            <label class="field">
+              <span>Дата старта <b>*</b></span>
+              <input name="startDate" type="date" required>
+            </label>
+
+            <label class="field">
+              <span>Дата завершения <b>*</b></span>
+              <input name="endDate" type="date" required>
+            </label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="modal__foot">
+        <span class="modal__hint"><b>*</b> Обязательные поля</span>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-action="modal-close">Отмена</button>
+          <button type="submit" class="btn btn--primary" id="modal-submit">Сохранить проект</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="overview-dialog" class="modal" aria-labelledby="overview-modal-title">
+    <form id="overview-form">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Обзор проекта</p>
+          <h2 id="overview-modal-title">Редактирование обзора</h2>
+        </div>
+        <button type="button" class="icon-btn icon-btn--lg" data-action="close-overview" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <fieldset id="overview-about-fieldset">
+          <legend>О проекте</legend>
+          <div class="form-grid">
+            <label class="field field--full">
+              <span>Цель проекта</span>
+              <textarea name="goal" rows="2" placeholder="Какой измеримый результат должен быть достигнут"></textarea>
+            </label>
+            <label class="field field--full">
+              <span>Описание</span>
+              <textarea name="description" rows="3" placeholder="Состав работ, мощности, ключевые условия реализации"></textarea>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset id="overview-customers-fieldset">
+          <legend>Заказчики</legend>
+          <div class="customer-picker" id="customer-picker" role="group" aria-label="Заказчики"></div>
+          <small class="field-hint">Можно выбрать несколько заказчиков</small>
+        </fieldset>
+
+        <fieldset id="overview-product-fieldset">
+          <legend>Продукт</legend>
+          <div class="media-editor">
+            <div class="media-gallery-editor" id="product-media-editor"></div>
+            <div class="media-editor__controls">
+              <input type="file" id="product-image-file" accept="image/*" data-media-file="product" hidden>
+              <div class="media-editor__actions">
+                <button type="button" class="btn btn--ghost btn--small" data-action="pick-media" data-media="product">Добавить изображение</button>
+                <span class="media-count" id="product-media-count">0 из 5</span>
+              </div>
+              <span class="media-status" id="product-media-status" role="status"></span>
+              <p class="form-note">До 5 изображений автомобиля. У каждой фотографии можно указать подпись — она отображается под изображением.</p>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="modal__foot">
+        <span class="modal__hint">Обзор отображается во вкладке «Обзор»</span>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-action="close-overview">Отмена</button>
+          <button type="submit" class="btn btn--primary" id="overview-submit">Сохранить обзор</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="risk-dialog" class="modal" aria-labelledby="risk-modal-title">
+    <form id="risk-form">
+      <div class="modal__head">
+        <div>
+          <p class="eyebrow">Риски проекта</p>
+          <h2 id="risk-modal-title">Редактирование рисков</h2>
+        </div>
+        <button type="button" class="icon-btn icon-btn--lg" data-action="close-risks" aria-label="Закрыть окно">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="modal__body">
+        <p id="risk-form-error" class="form-error" role="alert" hidden></p>
+        <div class="form-grid">
+          <label class="field">
+            <span>Совокупный уровень риска</span>
+            <select name="riskLevel"></select>
+          </label>
+        </div>
+        <fieldset id="risks-fieldset">
+          <legend>Реестр рисков</legend>
+          <div class="risk-editor" id="risk-editor"></div>
+          <div class="risk-editor__footer">
+            <button type="button" class="btn btn--ghost btn--small" data-action="add-risk">+ Добавить риск</button>
+            <span class="risk-count" id="risk-count">Всего рисков: 0</span>
+          </div>
+          <p class="form-note">Опишите ключевые риски, вероятность и влияние, а также меры управления.</p>
+        </fieldset>
+      </div>
+
+      <div class="modal__foot">
+        <span class="modal__hint">Риски отображаются во вкладке «Риски»</span>
+        <div class="modal__actions">
+          <button type="button" class="btn btn--ghost" data-action="close-risks">Отмена</button>
+          <button type="submit" class="btn btn--primary" id="risk-submit">Сохранить риски</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
